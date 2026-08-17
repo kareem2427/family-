@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>المعوّذات – الإخلاص والفلق والناس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827cc;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --ring: #34d39955;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg);
+      color: var(--text); font-family: 'Cairo', system-ui, sans-serif; min-height: 100dvh;
+      display: grid; place-items: center; padding: 24px;
+    }
+    .app {
+      width: min(980px, 100%);
+      display: grid; gap: 16px;
+    }
+    header {
+      text-align: center;
+    }
+    .title { font-weight: 700; font-size: clamp(20px, 3.4vw, 30px); }
+    .card {
+      background: #0b1220aa;
+      border: 1px solid #1f2937; box-shadow: 0 10px 30px #00000066;
+      border-radius: 20px; padding: 18px; backdrop-filter: blur(6px);
+    }
+    .controls { display: grid; gap: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+    .segmented {
+      background: #0b1220; border: 1px solid #1f2937; padding: 6px; border-radius: 14px; display: inline-flex; gap: 6px;
+    }
+    .segmented button {
+      border: none; background: transparent; color: var(--text); padding: 10px 14px; border-radius: 10px; cursor: pointer; font-weight: 600;
+    }
+    .segmented button.active { background: #111827; outline: 2px solid var(--ring); }
+    .select {
+      display: inline-flex; align-items: center; gap: 8px; background: #0b1220; border: 1px solid #1f2937; padding: 8px 12px; border-radius: 12px;
+    }
+    select { background: transparent; color: var(--text); border: none; outline: none; font-weight: 600; }
+    option { color: #0b1220; }
+    .ayah-card { line-height: 2.1; font-family: 'Amiri', serif; font-size: clamp(18px, 3.6vw, 28px); background: #0a0f1a; border: 1px solid #1f2937; border-radius: 16px; padding: 16px; text-align: center; }
+    audio { width: 100%; height: 42px; background: #0b1220; border-radius: 10px; }
+    footer { text-align: center; color: var(--muted); font-size: 14px; margin-top: 12px; font-family: 'Cairo', sans-serif; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="title">الْمَعَوِّذَات</div>
+    </header>
+    <section class="card">
+      <div class="controls">
+        <div class="row">
+          <div class="segmented">
+            <button class="active" data-surah="112">الإخلاص</button>
+            <button data-surah="113">الفلق</button>
+            <button data-surah="114">الناس</button>
+          </div>
+          <div class="select">
+            <select id="reciter">
+              <option value="yasser">ياسر الدوسري</option>
+              <option value="maher">ماهر المعيقلي</option>
+            </select>
+          </div>
+        </div>
+        <div class="ayah-card" id="surahText"></div>
+        <audio id="audio" preload="metadata" controls></audio>
+      </div>
+    </section>
+    <footer>
+      Design: Karim Jalal — Front End Developer
+    </footer>
+  </main>
+  <script>
+    const sources = {
+      maher: {
+        112: 'https://server12.mp3quran.net/maher/112.mp3',
+        113: 'https://server12.mp3quran.net/maher/113.mp3',
+        114: 'https://server12.mp3quran.net/maher/114.mp3'
+      },
+      yasser: {
+        112: 'https://server11.mp3quran.net/yasser/112.mp3',
+        113: 'https://server11.mp3quran.net/yasser/113.mp3',
+        114: 'https://server11.mp3quran.net/yasser/114.mp3'
+      }
+    };
+    const texts = {
+      112: `<div>﷽</div>قُلْ هُوَ ٱللّٰهُ أَحَدٌۭ (١) ٱللّٰهُ ٱلصَّمَدُ (٢) لَمْ يَلِدْ وَلَمْ يُولَدْ (٣) وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۭ (٤)`,
+      113: `<div>﷽</div>قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ (١) مِن شَرِّ مَا خَلَقَ (٢) وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ (٣) وَمِن شَرِّ ٱلنَّفَّـٰثَـٰتِ فِى ٱلْعُقَدِ (٤) وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ (٥)`,
+      114: `<div>﷽</div>قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ (١) مَلِكِ ٱلنَّاسِ (٢) إِلَٰهِ ٱلنَّاسِ (٣) مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ (٤) ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ (٥) مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ (٦)`
+    };
+    const reciterSelect = document.getElementById('reciter');
+    const audio = document.getElementById('audio');
+    const surahText = document.getElementById('surahText');
+    const seg = document.querySelector('.segmented');
+    let currentSurah = 112;
+    function setActiveSurah(num) {
+      currentSurah = num;
+      seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.surah == num));
+      surahText.innerHTML = texts[num];
+      const rec = reciterSelect.value;
+      audio.src = sources[rec][num];
+      audio.pause();
+      audio.currentTime = 0;
+    }
+    seg.addEventListener('click', (e) => {
+      if (e.target.tagName === 'BUTTON') setActiveSurah(parseInt(e.target.dataset.surah));
+    });
+    reciterSelect.addEventListener('change', () => setActiveSurah(currentSurah));
+    setActiveSurah(112);
+  </script>
+</body>
+</html>
